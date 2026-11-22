@@ -113,6 +113,15 @@ polarization and RIXS. The final core HWHM is 0.3 eV below 581.5 eV, 0.5 eV
 from 581.5 to below 585 eV, and 1.0 eV thereafter, evaluated on the aligned
 incident-energy scale. Final-state RIXS HWHM remains 0.030 eV.
 
+XAS additionally convolves each polarization with a Gaussian before plotting
+or normalization, using `gaussian_fwhm_xas = 0.75` eV in setup. This takes the
+midpoint of Michel's added 0.7–0.8 eV range and assumes that range denotes
+FWHM (the message does not specify the width convention). The same Gaussian
+is applied to the pilot spectrum before peak alignment. NPZ `xas` contains
+both broadenings; `xas_lorentzian` retains the result before the Gaussian,
+and `gaussian_fwhm_xas` records the chosen width. This Gaussian describes
+the XAS photon-energy profile; the RIXS energy-loss width remains 0.030 eV HWHM.
+
 The XAS PDF shows raw a/b/c predictions and comparisons with the supplied
 100/300 K theoretical curves; experimental curves are omitted from the plot.
 The experimental b-polarized peak still provides the energy anchor described

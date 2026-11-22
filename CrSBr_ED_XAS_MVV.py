@@ -1,12 +1,13 @@
-"""Michel's CrSBr model: a/b/c XAS at 30 K. Run before MVV RIXS."""
+"""Michel's CrSBr model: a/b/c XAS. Run before MVV RIXS."""
 
 import edrixs
 import matplotlib.pyplot as plt
 import numpy as np
 from petsc4py import PETSc
+from scipy.ndimage import gaussian_filter1d
 
 from CrSBr_setup_MVV import (
-    data_dir, kBT, metadata, num_gs, om_shift, problem, shift,
+    data_dir, gaussian_fwhm_xas, kBT, metadata, num_gs, om_shift, problem, shift,
     temperature, thermal_tolerance, xas_axes,
 )
 
@@ -37,6 +38,13 @@ try:
         scatter_axis=xas_axes[1], temperature=temperature,
         backend_kws={'nkryl': 200},
     )[:, 0]
+    # Apply the same Gaussian before locating the peak used for alignment.
+    gaussian_sigma = gaussian_fwhm_xas / np.sqrt(8 * np.log(2))
+    pilot_lorentzian = pilot
+    pilot = gaussian_filter1d(
+        pilot_lorentzian, gaussian_sigma / (pilot_energy[1] - pilot_energy[0]),
+        mode='nearest',
+    )
     peak_index = np.argmax(pilot)
     if peak_index in (0, len(pilot) - 1):
         raise RuntimeError('L3 alignment peak is at the pilot-grid boundary; '
@@ -59,7 +67,12 @@ try:
             backend_kws={'nkryl': 200},
         )
         spectra.append(spectrum[:, 0])
-    xas = np.column_stack(spectra)  # energy x (a,b,c)
+    xas_lorentzian = np.column_stack(spectra)  # energy x (a,b,c)
+    # Convolve only the photon-energy axis, before averaging or normalization.
+    xas = gaussian_filter1d(
+        xas_lorentzian, gaussian_sigma / (incident_energy[1] - incident_energy[0]),
+        axis=0, mode='nearest',
+    )
     xas_ac = (xas[:, 0] + xas[:, 2]) / 2
 finally:
     for vector in evec_i:
@@ -70,10 +83,12 @@ if PETSc.COMM_WORLD.getRank() == 0:
     np.savez(
         'XAS_MVV.npz', ominc=ominc, incident_energy=incident_energy,
         xas=xas, xas_ac=xas_ac, polarizations=np.array(['a', 'b', 'c']),
+        xas_lorentzian=xas_lorentzian, gaussian_fwhm_xas=gaussian_fwhm_xas,
         eval_i=eval_i, thermal_weights=thermal_weights, tail_bound=tail_bound,
         eshift=eshift, gamma_c=gamma_c, xas_axes=xas_axes,
         reference_file='expb100.dat', reference_peak=reference_peak,
-        pilot_energy=pilot_energy, pilot_xas_b=pilot, **metadata,
+        pilot_energy=pilot_energy, pilot_xas_b=pilot,
+        pilot_xas_b_lorentzian=pilot_lorentzian, **metadata,
     )
     print(f'MVV XAS: energy offset={eshift:.6f} eV; '
           f'thermal tail bound={tail_bound:.3g}', flush=True)

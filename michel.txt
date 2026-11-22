@@ -79,4 +79,16 @@ E>585 gamma=1.0
 
 
 
+The broadening is complicated. 
+E<581.5 gamma=0.3
+581.5<E<585 gamma=0.5
+E>585 gamma=1.0
+
+Additionally, there is a Gaussian broadening of 0.7-0.8 eV.
+
+These unusual broadening mimic the large covalency. My feeling is that the bands are so wide that the 2p3d^4 overlaps with the 2p3d^5L. Therefore, in addition to core-hole lifetime effects, there is a broadening due to hybridization with the ligands (not sure, if anybody has studied these effects using Anderson impurity models).
+
+However, I think the focus on this paper should probably be on XMLD. Although it is known that XMLD does not depend on the direction of the spin, the reality seems to be more subtle. Consider a system in octahedral symmetry measuring XMLD along the z direction. Although XMLD does not depend whether the magnetic moment is in the positive or negative z direction, the sign does change when the spin is in the x-direction. The signal is then -1/2 times that for a spin along the z direction. However, there is also the y-direction giving the same signal. So, in total, the XMLD is zero. In order to obtain a finite XMLD, we need an easy axis that is still there above the critical temperature (no long range order, though). However, this requires lowering the symmetry of the system, which generally induces XMD, making it hard to separate XMLD and XMD. However, in this system, due to the t_2g^3 high-spin ground state, there is little orbital polarization (confirmed with DFT) and hence no XMD, so the signal must be XMLD.
+
+Attached are the calculations as shown in the figures
 

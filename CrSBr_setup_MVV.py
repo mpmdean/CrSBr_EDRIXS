@@ -66,6 +66,7 @@ del emat_i, umat_i, emat_d, umat_d, Hd, HL
 )
 num_gs = 8  # Increase if the thermal-weight check in either spectrum fails.
 temperature = 100.0
+gaussian_fwhm_xas = 0.75  # Additional XAS Gaussian FWHM, eV (message: 0.7-0.8).
 kBT = 8.617333262e-5 * temperature
 thermal_tolerance = 1e-6
 data_dir = Path(__file__).resolve().parent / 'data'
