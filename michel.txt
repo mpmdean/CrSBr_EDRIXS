@@ -1,0 +1,82 @@
+
+Mark
+
+I am using my own codes, so I don't have a nice script.
+Charge transfer energy is 2.28 eV (difference lowest energies of d^4L and d^3).
+
+Hybridization with ligands
+3.0721              z2
+2.97882              x2
+-1.98467              xy
+-2.03146              yz
+-2.03146              zx
+
+I calculated the values separately to simulate the different S,Br surroundings for the different orbitals, since I initially thought the effect was due to orbital polarization. However, although Br hybridizes more strongly it is also further away and in the end the coupling is pretty close to octahedral. It was definitely not enough to perturb the high-spin t2g^3 ground state. 
+
+Coulomb and spin-orbit coupling  (Cowan values, renormalized to account for the strong covalency)
+====================================================
+COULOMB                    Interaction
+ 
+Parameters of COULOMB         interaction between shells   1  2  1  2
+----Parameter set  1----
+   5.0000000          F0(2p ;3d )
+    .0000000          F2(2p ;3d ) default value for Cr3A
+    .0000000          G1(2p ;3d ) default value for Cr3A
+    .0000000          G3(2p ;3d ) default value for Cr3A
+    .6000000          renormalization non-monopole parts
+----Parameter set  2----
+   5.0000000          F0(2p ;3d )
+   6.5251858          F2(2p ;3d ) default value for Cr3D
+   4.7852195          G1(2p ;3d ) default value for Cr3D
+   2.7211923          G3(2p ;3d ) default value for Cr3D
+    .6000000          renormalization non-monopole parts
+====================================================
+COULOMB                    Interaction
+ 
+Parameters of COULOMB         interaction between shells   2  2  2  2
+----Parameter set  1----
+   4.0000000          F0(3d ;3d )
+  10.7771514          F2(3d ;3d ) default value for Cr3A
+   6.7546944          F4(3d ;3d ) default value for Cr3A
+    .7000000          renormalization non-monopole parts
+----Parameter set  2----
+   4.0000000          F0(3d ;3d )
+  11.5956952          F2(3d ;3d ) default value for Cr3D
+   7.2706086          F4(3d ;3d ) default value for Cr3D
+    .7000000          renormalization non-monopole parts
+====================================================
+SPINORBIT                  Interaction
+    .0000000                          Z    Found Default            for Cr3A
+   5.8000000                          Z  
+====================================================
+SPINORBIT                  Interaction
+    .0353787                          Z    Found Default            for Cr3A
+    .0468088                          Z    Found Default            for Cr3D
+
+Additional point charge crystal field
+====================================================
+CRYSTALFIELDOH             Interaction
+   1.5000000                          10Dq
+   1.5000000                          10Dq
+
+Exchange field
+
+==========================================================================
+MagSxyz Interaction
+  2  2                     Shell of exchange field
+
+-0.0              uH    x
+0.0              uH    y
+-0.01            uH   z
+
+Note that the b axis is the z axis
+
+
+Broadening
+E<581.5 gamma=0.3
+581.5<E<585 gamma=0.5
+E>585 gamma=1.0
+
+
+
+

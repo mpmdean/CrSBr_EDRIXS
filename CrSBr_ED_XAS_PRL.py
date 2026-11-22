@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from petsc4py import PETSc
 
-from CrSBr_setup import (
+from CrSBr_setup_PRL import (
     eshift, gamma_c, num_gs, om_shift, problem, scatter_axis, shift, temperature,
 )
 
@@ -32,7 +32,7 @@ finally:
 # %% Save numerical results and figure on rank zero.
 if PETSc.COMM_WORLD.getRank() == 0:
     np.savez(
-        'XAS.npz', ominc=ominc_xas, incident_energy=ominc_xas + eshift,
+        'XAS_PRL.npz', ominc=ominc_xas, incident_energy=ominc_xas + eshift,
         xas=xas, polarizations=np.array(['LH', 'LV']), eval_i=eval_i,
         eshift=eshift, temperature=temperature, gamma_c=gamma_c,
     )
@@ -44,5 +44,5 @@ if PETSc.COMM_WORLD.getRank() == 0:
            title='AIM for CrSBr')
     ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig('XAS.pdf')
+    fig.savefig('XAS_PRL.pdf')
     plt.close(fig)

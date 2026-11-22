@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from petsc4py import PETSc
 
-from CrSBr_setup import (
+from CrSBr_setup_PRL import (
     eshift, gamma_c, num_gs, problem, scatter_axis, scatter_axis_at2,
     shift, temperature,
 )
@@ -48,7 +48,7 @@ if PETSc.COMM_WORLD.getRank() == 0:
     rixs_sites = np.stack(site_spectra)
     rixs_average = rixs_sites.mean(axis=0)
     np.savez(
-        'RIXS.npz', ominc=ominc_rixs, incident_energy=incident_energy,
+        'RIXS_PRL.npz', ominc=ominc_rixs, incident_energy=incident_energy,
         eloss=eloss, rixs_sites=rixs_sites, rixs=rixs_average,
         polarizations=np.array(['LH', 'LV']), eval_i=eval_i,
         eshift=eshift, temperature=temperature, gamma_c=gamma_c,
@@ -72,5 +72,5 @@ if PETSc.COMM_WORLD.getRank() == 0:
             fig.colorbar(mesh, ax=ax, label='RIXS (arb. units)')
         axes[0].set_ylabel('Energy loss (eV)')
     fig.tight_layout()
-    fig.savefig('RIXS.pdf')
+    fig.savefig('RIXS_PRL.pdf')
     plt.close(fig)
