@@ -10,7 +10,7 @@ from petsc4py import PETSc
 # %% Parameters from michel.txt; real orbitals: z2, zx, yz, x2-y2, xy.
 nd = 3
 ten_dq = 1.5
-target_gap = 2.28 # d^4L - d3 min energies w`ith everything apart from hopping on.
+target_gap = 2.28 # d^4L - d3 min energies with everything apart from hopping on.
 hyb = np.array([3.0721, -2.03146, -2.03146, 2.97882, -1.98467])
 impurity_levels = ten_dq * np.array([0.6, -0.4, -0.4, 0.6, -0.4])
 bath_levels = np.zeros(5)
