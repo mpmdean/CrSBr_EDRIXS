@@ -91,18 +91,18 @@ the corresponding 10- and 9-electron ligand energies, correct `Delta`, and
 verify the gap before constructing the full hybridized model. The helper's
 `Delta` therefore differs from 2.28 eV.
 
-Both spectra use **30 K**. `num_gs` is an explicit setup setting; each script
-bounds omitted Boltzmann weight by assigning every omitted state the last
-retained energy. If the bound exceeds 1e-6, increase `num_gs` and rerun XAS.
+Both spectra use the configured `temperature` and `num_gs` from setup.
+The number of initial states is assumed sufficient; no omitted Boltzmann
+weight check is performed.
 The exchange convention is assumed to be `H_ex = -0.01 S_z` eV, implemented
 with EDRIXS `ext_B,z = -0.005` because its spin coupling is to `2S`.
 
-The right-handed model coordinates are **(a, -c, b)**. XAS calculates a/b/c
-polarizations and saves their a/c average separately. RIXS retains the PRL
-15-degree incidence, 90-degree scattering angle, LH/LV channels, and the two
-site orientations, rotating PRL's in-plane local axes by 45 degrees about b.
-This identifies site 1's scattering axes with (a, b, c) and preserves PRL's
-relative site-2 orientation. Outgoing polarizations are summed and sites are
+The right-handed local model coordinates match PRL site 1:
+**x = (a+c)/sqrt(2), y = (a-c)/sqrt(2), z = b**, using unit crystallographic
+directions. XAS calculates a/b/c polarizations in this local frame and saves
+their a/c average separately. RIXS uses the two PRL site frames directly,
+with 15-degree incidence, a 90-degree scattering angle, and LH/LV channels.
+Site 1's scattering axes are (a, b, c). Outgoing polarizations are summed and sites are
 averaged incoherently with equal weights. The default incident energy is
 577.4 eV; an increasing `incident_energy` array produces maps.
 
@@ -133,6 +133,6 @@ from the 30 K prediction. Original data are preserved. The pole lists and XLD
 files are not used to infer unspecified thermal weights or sign conventions.
 
 NPZ outputs contain raw spectra, raw/aligned photon energies, eigenvalues,
-thermal weights and their tail bound, model parameters, axes, and broadening.
+thermal weights, model parameters, axes, and broadening.
 XAS has axes energy × (a,b,c); RIXS retains the PRL axes site × incident
 energy × energy loss × (LH,LV), with the site average saved as `rixs`.

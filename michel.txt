@@ -72,19 +72,14 @@ MagSxyz Interaction
 Note that the b axis is the z axis
 
 
-Broadening
+Broadening with gamma Lorentzian FWHM
 E<581.5 gamma=0.3
 581.5<E<585 gamma=0.5
 E>585 gamma=1.0
 
 
 
-The broadening is complicated. 
-E<581.5 gamma=0.3
-581.5<E<585 gamma=0.5
-E>585 gamma=1.0
-
-Additionally, there is a Gaussian broadening of 0.7-0.8 eV.
+Additionally, there is a Gaussian broadening of 0.7-0.8 eV FWHM.
 
 These unusual broadening mimic the large covalency. My feeling is that the bands are so wide that the 2p3d^4 overlaps with the 2p3d^5L. Therefore, in addition to core-hole lifetime effects, there is a broadening due to hybridization with the ligands (not sure, if anybody has studied these effects using Anderson impurity models).
 

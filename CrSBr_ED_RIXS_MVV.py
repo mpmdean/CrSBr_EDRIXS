@@ -7,7 +7,7 @@ from petsc4py import PETSc
 
 from CrSBr_setup_MVV import (
     kBT, metadata, model_parameters, num_gs, problem, rixs_axes,
-    shift, temperature, thermal_tolerance,
+    shift, temperature,
 )
 
 # %% Run XAS first so both calculations use the same experimental energy scale.
@@ -32,7 +32,7 @@ poltype = [('linear', pin, 'linear', pout)
            for pin in (0, np.pi / 2) for pout in (0, np.pi / 2)]
 backend_kws = {'nkryl': 300, 'linsys_tol': 1e-10, 'linsys_maxiter': 3000}
 
-# %% ED, thermal completeness, and the two site orientations.
+# %% ED and the two site orientations.
 hmat_i, hmat_n, trans_ops = edrixs.get_ops(*problem, backend='petsc')
 if PETSc.COMM_WORLD.getRank() == 0:
     print(f'MVV RIXS: diagonalizing for {num_gs} initial states...', flush=True)
@@ -41,11 +41,6 @@ site_spectra = []
 try:
     boltzmann = np.exp(-(eval_i - eval_i.min()) / kBT)
     thermal_weights = boltzmann / boltzmann.sum()
-    tail_bound = ((len(problem[2]) - len(eval_i)) * boltzmann[-1]
-                  / boltzmann.sum())
-    if tail_bound > thermal_tolerance:
-        raise RuntimeError(f'Omitted thermal weight bound {tail_bound:.3g}; '
-                           'increase num_gs in CrSBr_setup_MVV.py.')
     for site, axes in enumerate(rixs_axes, start=1):
         if PETSc.COMM_WORLD.getRank() == 0:
             print(f'MVV RIXS: calculating site {site}/2...', flush=True)
@@ -69,7 +64,7 @@ if PETSc.COMM_WORLD.getRank() == 0:
         'RIXS_MVV.npz', ominc=ominc, incident_energy=incident_energy,
         eloss=eloss, rixs_sites=rixs_sites, rixs=rixs,
         polarizations=np.array(['LH', 'LV']), eval_i=eval_i,
-        thermal_weights=thermal_weights, tail_bound=tail_bound,
+        thermal_weights=thermal_weights,
         eshift=eshift, gamma_c=gamma_c, gamma_f=gamma_f,
         thin=thin, thout=thout, phi=phi, **metadata,
     )

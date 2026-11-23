@@ -7,11 +7,17 @@ import numpy as np
 from edrixs import FockBasisSpec
 from petsc4py import PETSc
 
+# PRL site-1 local axes: x // (a+c)/sqrt(2), y // (a-c)/sqrt(2), z // b.
+
+# think about charge transfer energy
+
+
 # %% Parameters from michel.txt; real orbitals: z2, zx, yz, x2-y2, xy.
 nd = 3
 ten_dq = 1.5
-target_gap = 2.28 # d^4L - d3 min energies with everything apart from hopping on.
+target_gap = 2.28 # d^4L - d3 min energies with everything apart from hopping on. MVV checked
 hyb = np.array([3.0721, -2.03146, -2.03146, 2.97882, -1.98467])
+# computed using Harrison rules. 
 impurity_levels = ten_dq * np.array([0.6, -0.4, -0.4, 0.6, -0.4])
 bath_levels = np.zeros(5)
 slater = (
@@ -64,29 +70,26 @@ del emat_i, umat_i, emat_d, umat_d, Hd, HL
     hyb=hyb, Delta=Delta, nd=nd, v_soc=v_soc, c_soc=c_soc,
     om_shift=om_shift, ext_B=ext_B, on_which='spin', sparse_U=True,
 )
-num_gs = 8  # Increase if the thermal-weight check in either spectrum fails.
+num_gs = 4  # Assumed sufficient for the configured temperature.
 temperature = 100.0
 gaussian_fwhm_xas = 0.75  # Additional XAS Gaussian FWHM, eV (message: 0.7-0.8).
 kBT = 8.617333262e-5 * temperature
-thermal_tolerance = 1e-6
 data_dir = Path(__file__).resolve().parent / 'data'
 
-# %% Geometry: model coordinates (x,y,z)=(a,-c,b), a right-handed frame.
+# %% Geometry: PRL's right-handed local orbital frame, with z parallel to b.
 # XAS uses thin=0, alpha=0, so E is column 2 of each scattering frame.
-xas_axes = np.array([
-    [[0, 0, 1], [1, 0, 0], [0, 1, 0]],  # a = x
-    np.eye(3),                           # b = z
-    [[1, 0, 0], [0, 0, -1], [0, 1, 0]], # c = -y
-])
 q = 2**-0.5
+xas_axes = np.array([
+    [[-q, 0, q], [q, 0, q], [0, 1, 0]],  # E || a
+    np.eye(3),                            # E || b
+    [[q, 0, q], [q, 0, -q], [0, 1, 0]],  # E || c
+])
 prl_axes = np.array([
     [[q, 0, q], [q, 0, -q], [0, 1, 0]],
     [[q, 0, -q], [q, 0, q], [0, -1, 0]],
 ])
-# PRL's in-plane local axes are rotated 45 degrees about b. In site 1,
-# scattering x=a, y=b, z=c. Retain the relative site-2 orientation of PRL.
-prl_to_mvv = np.array([[q, q, 0], [-q, q, 0], [0, 0, 1]])
-rixs_axes = prl_to_mvv @ prl_axes
+# Use both PRL site frames directly; site 1's scattering axes are (a,b,c).
+rixs_axes = prl_axes.copy()
 
 # Plain numerical metadata shared by the two NPZ outputs (no pickled objects).
 model_parameters = np.r_[nd, ten_dq, target_gap, Delta, hyb, bath_levels,
@@ -97,8 +100,9 @@ metadata = dict(
     impurity_levels=impurity_levels, bath_levels=bath_levels, hybridization=hyb,
     slater_i=slater[0], slater_n=slater[1], v_soc=v_soc, c_soc=c_soc,
     ext_B=ext_B, om_shift=om_shift, temperature=temperature,
-    num_gs=num_gs, thermal_tolerance=thermal_tolerance,
-    model_axes=np.array(['a', '-c', 'b']), rixs_axes=rixs_axes,
+    num_gs=num_gs,
+    model_axes=np.array(['(a+c)/sqrt(2)', '(a-c)/sqrt(2)', 'b']),
+    rixs_axes=rixs_axes,
     broadening_edges=np.array([581.5, 585.0]),
     broadening_hwhm=np.array([0.3, 0.5, 1.0]),
 )

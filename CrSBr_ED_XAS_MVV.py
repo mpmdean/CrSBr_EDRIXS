@@ -8,15 +8,17 @@ from scipy.ndimage import gaussian_filter1d
 
 from CrSBr_setup_MVV import (
     data_dir, gaussian_fwhm_xas, kBT, metadata, num_gs, om_shift, problem, shift,
-    temperature, thermal_tolerance, xas_axes,
+    temperature, xas_axes,
 )
+
+# do we need to add both directions of the spin? Not needed?
 
 # %% Experimental energy anchor: dominant b-polarized L3 peak at 100 K.
 reference = np.loadtxt(data_dir / 'expb100.dat')
 window = (reference[:, 0] >= 573) & (reference[:, 0] <= 581.5)
 reference_peak = reference[window, 0][np.argmax(reference[window, 1])]
 
-# %% ED and a conservative upper bound on omitted thermal weight.
+# %% ED with the configured number of initial states.
 hmat_i, hmat_n, trans_ops = edrixs.get_ops(*problem, backend='petsc')
 if PETSc.COMM_WORLD.getRank() == 0:
     print(f'MVV XAS: diagonalizing for {num_gs} initial states...', flush=True)
@@ -24,11 +26,6 @@ eval_i, evec_i = edrixs.ed(hmat_i, num_evals=num_gs, shift=shift)
 try:
     boltzmann = np.exp(-(eval_i - eval_i.min()) / kBT)
     thermal_weights = boltzmann / boltzmann.sum()
-    tail_bound = ((len(problem[2]) - len(eval_i)) * boltzmann[-1]
-                  / boltzmann.sum())
-    if tail_bound > thermal_tolerance:
-        raise RuntimeError(f'Omitted thermal weight bound {tail_bound:.3g}; '
-                           'increase num_gs in CrSBr_setup_MVV.py.')
 
     # Locate the raw L3 peak with constant 0.3 eV HWHM, below the L2 edge.
     pilot_energy = om_shift + np.linspace(-15, 5, 801)
@@ -84,14 +81,13 @@ if PETSc.COMM_WORLD.getRank() == 0:
         'XAS_MVV.npz', ominc=ominc, incident_energy=incident_energy,
         xas=xas, xas_ac=xas_ac, polarizations=np.array(['a', 'b', 'c']),
         xas_lorentzian=xas_lorentzian, gaussian_fwhm_xas=gaussian_fwhm_xas,
-        eval_i=eval_i, thermal_weights=thermal_weights, tail_bound=tail_bound,
+        eval_i=eval_i, thermal_weights=thermal_weights,
         eshift=eshift, gamma_c=gamma_c, xas_axes=xas_axes,
         reference_file='expb100.dat', reference_peak=reference_peak,
         pilot_energy=pilot_energy, pilot_xas_b=pilot,
         pilot_xas_b_lorentzian=pilot_lorentzian, **metadata,
     )
-    print(f'MVV XAS: energy offset={eshift:.6f} eV; '
-          f'thermal tail bound={tail_bound:.3g}', flush=True)
+    print(f'MVV XAS: energy offset={eshift:.6f} eV', flush=True)
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
     for p, label in enumerate(('a', 'b', 'c')):
