@@ -7,7 +7,7 @@ from petsc4py import PETSc
 from scipy.ndimage import gaussian_filter1d
 
 from CrSBr_setup_MVV import (
-    data_dir, gaussian_fwhm_xas, kBT, metadata, num_gs, om_shift, problem, shift,
+    data_dir, gaussian_fwhm_xas, metadata, num_gs, om_shift, problem, shift,
     temperature, xas_axes,
 )
 
@@ -24,13 +24,10 @@ if PETSc.COMM_WORLD.getRank() == 0:
     print(f'MVV XAS: diagonalizing for {num_gs} initial states...', flush=True)
 eval_i, evec_i = edrixs.ed(hmat_i, num_evals=num_gs, shift=shift)
 try:
-    boltzmann = np.exp(-(eval_i - eval_i.min()) / kBT)
-    thermal_weights = boltzmann / boltzmann.sum()
-
-    # Locate the raw L3 peak with constant 0.3 eV HWHM, below the L2 edge.
+    # Locate the raw L3 peak with constant 0.15 eV HWHM, below the L2 edge.
     pilot_energy = om_shift + np.linspace(-15, 5, 801)
     pilot = edrixs.xas(
-        eval_i, evec_i, hmat_n, trans_ops, pilot_energy, gamma_c=0.3,
+        eval_i, evec_i, hmat_n, trans_ops, pilot_energy, gamma_c=0.15,
         thin=0.0, phi=0.0, pol_type=[('linear', 0)],
         scatter_axis=xas_axes[1], temperature=temperature,
         backend_kws={'nkryl': 200},
@@ -48,11 +45,11 @@ try:
                            'extend pilot_energy in CrSBr_ED_XAS_MVV.py.')
     eshift = reference_peak - pilot_energy[peak_index]
 
-    # Broadening thresholds are on the aligned experimental energy scale.
+    # Lorentzian HWHM in eV; thresholds use the aligned experimental energy.
     incident_energy = np.linspace(570, 600, 1201)
     ominc = incident_energy - eshift
-    gamma_c = np.where(incident_energy < 581.5, 0.3,
-                       np.where(incident_energy < 585, 0.5, 1.0))
+    gamma_c = np.where(incident_energy < 581.5, 0.15,
+                       np.where(incident_energy < 585, 0.25, 0.5))
     spectra = []
     for label, axes in zip(('a', 'b', 'c'), xas_axes):
         if PETSc.COMM_WORLD.getRank() == 0:
@@ -81,11 +78,12 @@ if PETSc.COMM_WORLD.getRank() == 0:
         'XAS_MVV.npz', ominc=ominc, incident_energy=incident_energy,
         xas=xas, xas_ac=xas_ac, polarizations=np.array(['a', 'b', 'c']),
         xas_lorentzian=xas_lorentzian, gaussian_fwhm_xas=gaussian_fwhm_xas,
-        eval_i=eval_i, thermal_weights=thermal_weights,
+        eval_i=eval_i,
         eshift=eshift, gamma_c=gamma_c, xas_axes=xas_axes,
         reference_file='expb100.dat', reference_peak=reference_peak,
         pilot_energy=pilot_energy, pilot_xas_b=pilot,
-        pilot_xas_b_lorentzian=pilot_lorentzian, **metadata,
+        pilot_xas_b_lorentzian=pilot_lorentzian,
+        **dict(metadata, broadening_hwhm=np.array([0.15, 0.25, 0.5])),
     )
     print(f'MVV XAS: energy offset={eshift:.6f} eV', flush=True)
 

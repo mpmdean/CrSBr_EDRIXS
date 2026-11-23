@@ -107,11 +107,12 @@ averaged incoherently with equal weights. The default incident energy is
 577.4 eV; an increasing `incident_energy` array produces maps.
 
 The dominant b-polarized experimental L3 peak in `data/expb100.dat`, restricted
-to 573–581.5 eV, anchors the energy scale. A constant-0.3-eV pilot calculation
+to 573–581.5 eV, anchors the energy scale. A constant-0.15-eV-HWHM pilot calculation
 locates the simulated L3 peak before alignment. One offset applies to every
-polarization and RIXS. The final core HWHM is 0.3 eV below 581.5 eV, 0.5 eV
-from 581.5 to below 585 eV, and 1.0 eV thereafter, evaluated on the aligned
-incident-energy scale. Final-state RIXS HWHM remains 0.030 eV.
+polarization and RIXS. The XAS core HWHM is 0.15 eV below 581.5 eV, 0.25 eV
+from 581.5 to below 585 eV, and 0.5 eV thereafter, evaluated on the aligned
+incident-energy scale. RIXS currently uses core HWHM 0.3/0.5/1.0 eV over those
+ranges. Final-state RIXS HWHM remains 0.030 eV.
 
 XAS additionally convolves each polarization with a Gaussian before plotting
 or normalization, using `gaussian_fwhm_xas = 0.75` eV in setup. This takes the
