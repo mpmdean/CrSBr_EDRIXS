@@ -2,7 +2,7 @@
 Mark
 
 I am using my own codes, so I don't have a nice script.
-Charge transfer energy is 2.28 eV (difference lowest energies of d^4L and d^3).
+Charge transfer energy is 0.11 eV (difference lowest energies of d^4L and d^3).
 
 Hybridization with ligands
 3.0721              z2
@@ -24,7 +24,7 @@ Parameters of COULOMB         interaction between shells   1  2  1  2
     .0000000          G1(2p ;3d ) default value for Cr3A
     .0000000          G3(2p ;3d ) default value for Cr3A
     .6000000          renormalization non-monopole parts
-----Parameter set  2----
+----Parameter set  2----mv Cr3A
    5.0000000          F0(2p ;3d )
    6.5251858          F2(2p ;3d ) default value for Cr3D
    4.7852195          G1(2p ;3d ) default value for Cr3D

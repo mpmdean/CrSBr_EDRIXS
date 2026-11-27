@@ -15,7 +15,7 @@ from petsc4py import PETSc
 # %% Parameters from michel.txt; real orbitals: z2, zx, yz, x2-y2, xy.
 nd = 3
 ten_dq = 1.5
-target_gap = 2.28 # d^4L - d3 min energies with everything apart from hopping on. MVV checked
+target_gap = 0.11 # was 2.28 # d^4L - d3 min energies with everything apart from hopping on. MVV checked
 hyb = np.array([3.0721, -2.03146, -2.03146, 2.97882, -1.98467])
 # computed using Harrison rules. 
 impurity_levels = ten_dq * np.array([0.6, -0.4, -0.4, 0.6, -0.4])
@@ -73,7 +73,6 @@ del emat_i, umat_i, emat_d, umat_d, Hd, HL
 num_gs = 4  # Assumed sufficient for the configured temperature.
 temperature = 100.0
 gaussian_fwhm_xas = 0.75  # Additional XAS Gaussian FWHM, eV (message: 0.7-0.8).
-kBT = 8.617333262e-5 * temperature
 data_dir = Path(__file__).resolve().parent / 'data'
 
 # %% Geometry: PRL's right-handed local orbital frame, with z parallel to b.
