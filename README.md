@@ -2,14 +2,14 @@
 
 ## Running
 
-Requires the development build of `edrixs` 0.3.0.dev2 from conda-forge
-(including the Fortran and PETSc/`petsc4py` backends), plus `numpy`,
-`matplotlib`, and MPI. Create and activate the environment with:
+Requires `edrixs` 0.3.0 from conda-forge (including the Fortran and
+PETSc/`petsc4py` backends), plus `numpy`, `matplotlib`, and MPI. Create and
+activate the environment with:
 
 ```bash
 conda create -n edrixs_env
 conda activate edrixs_env
-conda install -c conda-forge/label/edrixs_dev -c conda-forge edrixs=0.3.0.dev2
+conda install -c conda-forge edrixs=0.3.0
 ```
 
 With that environment active, run from the repository directory:
