@@ -7,9 +7,8 @@ PETSc/`petsc4py` backends), plus `numpy`, `matplotlib`, and MPI. Create and
 activate the environment with:
 
 ```bash
-conda create -n edrixs_env
+conda create -n edrixs_env -c conda-forge edrixs=0.3.0
 conda activate edrixs_env
-conda install -c conda-forge edrixs=0.3.0
 ```
 
 With that environment active, run from the repository directory:
